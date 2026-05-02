@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F5F1EA" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Layover" />
+<title>Layover — Travel Without Compromise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{--paper:#F5F1EA;--paper-deep:#EFE9DE;--ink:#1A1815;--ink-soft:#3A352D;--gold:#A88B4A;--gold-deep:#8A6F36;--warm-gray:#8A8175;--hairline:rgba(26,24,21,.12);--hairline-strong:rgba(26,24,21,.22);--display:'Italiana','Cormorant Garamond',Georgia,serif;--serif:'EB Garamond',Georgia,serif;--mono:'DM Mono','Courier New',monospace;--pad:clamp(20px,5vw,40px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--paper);color:var(--ink)}
+body{font-family:var(--serif);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.3;z-index:1;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:multiply}
+.app{position:relative;z-index:2;max-width:720px;margin:0 auto}
+.masthead{padding:clamp(28px,7vw,48px) var(--pad) clamp(20px,5vw,32px);text-align:center;border-bottom:1px solid var(--hairline);padding-top:max(28px,env(safe-area-inset-top))}
+.wordmark{font-family:var(--display);font-size:clamp(38px,11vw,64px);letter-spacing:.04em;line-height:1}.wordmark .dot{color:var(--gold)}
+.tagline{margin-top:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--warm-gray)}
+.serial{margin-top:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--warm-gray);opacity:.65}
+.hero{padding:clamp(36px,9vw,72px) var(--pad) clamp(24px,6vw,40px);text-align:center}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:24px;display:inline-block;position:relative;padding:0 28px}
+.eyebrow::before,.eyebrow::after{content:"";position:absolute;top:50%;width:18px;height:1px;background:var(--gold)}
+.eyebrow::before{left:0}.eyebrow::after{right:0}
+h1.hero-title{font-family:var(--display);font-weight:400;font-size:clamp(40px,11vw,72px);line-height:1.02;letter-spacing:.005em}
+h1.hero-title .accent{font-style:italic;font-family:var(--serif);font-weight:400;color:var(--ink-soft)}
+.hero-sub{margin:28px auto 0;max-width:38ch;font-family:var(--serif);font-size:17px;font-style:italic;color:var(--ink-soft);line-height:1.5}
+.section-rule{display:flex;align-items:center;gap:16px;padding:0 var(--pad);margin:clamp(24px,6vw,40px) 0 clamp(18px,4vw,28px)}
+.section-rule .line{flex:1;height:1px;background:var(--hairline)}.section-rule .label{font-family:var(--mono);font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--warm-gray)}
+.city-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hairline);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+.city-card{background:var(--paper);padding:28px 24px;cursor:pointer;transition:background .4s;text-align:left;border:none;color:inherit;font-family:inherit;position:relative;width:100%}
+.city-card:hover,.city-card:focus-visible{background:var(--paper-deep);outline:none}
+.city-card .city-num{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--warm-gray);margin-bottom:12px}
+.city-card .city-name{font-family:var(--display);font-size:28px;line-height:1.1}
+.city-card .city-meta{font-family:var(--serif);font-style:italic;font-size:13px;color:var(--ink-soft);margin-top:6px}
+.city-view{padding:clamp(36px,8vw,56px) var(--pad) clamp(48px,12vw,96px);display:none}
+.city-view.visible{display:block;animation:fadeUp .6s cubic-bezier(.2,.8,.2,1) both}
+.city-header{text-align:center;margin-bottom:clamp(36px,8vw,56px)}
+.city-header .city-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:14px}
+.city-header h2{font-family:var(--display);font-weight:400;font-size:clamp(44px,13vw,84px);line-height:.95}
+.city-header .neighborhoods{margin-top:16px;font-family:var(--serif);font-style:italic;font-size:14px;color:var(--warm-gray)}
+.category{margin-bottom:clamp(40px,9vw,64px)}
+.cat-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--hairline-strong)}
+.cat-num{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;color:var(--gold-deep);flex-shrink:0}
+.cat-name{font-family:var(--display);font-size:clamp(22px,5.5vw,30px);line-height:1;flex:1}
+.cat-count{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--warm-gray)}
+.venues{list-style:none}
+.venue{padding:22px 0;border-bottom:1px solid var(--hairline);display:block;color:inherit;text-decoration:none;transition:opacity .3s;position:relative}
+.venue:last-child{border-bottom:none}
+.venue:hover{opacity:.7}.venue:active{opacity:.5}
+.venue-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:6px;padding-right:36px}
+.venue-name{font-family:var(--display);font-size:22px;line-height:1.15}
+.venue-hood{font-family:var(--mono);font-size:9.5px;letter-spacing:.25em;text-transform:uppercase;color:var(--warm-gray);flex-shrink:0;text-align:right}
+.venue-note{font-family:var(--serif);font-size:15.5px;font-style:italic;color:var(--ink-soft);line-height:1.5;margin-top:4px}
+.venue-tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);padding:3px 8px;border:1px solid var(--hairline-strong);border-radius:999px}
+.tag.founder{color:var(--gold-deep);border-color:var(--gold)}
+.fav-btn{position:absolute;top:22px;right:-4px;width:32px;height:32px;background:0;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--warm-gray);opacity:.4;transition:opacity .3s,color .3s,transform .2s;z-index:3}
+.fav-btn:hover{opacity:1}.fav-btn.active{opacity:1;color:var(--gold)}.fav-btn:active{transform:scale(.85)}
+.fav-btn svg{width:16px;height:16px}
+/* grab list drawer */
+.grab-drawer{background:var(--paper-deep);border:1px solid var(--hairline-strong);padding:24px;margin-top:16px;display:none}
+.grab-drawer.open{display:block;animation:fadeUp .4s ease both}
+.grab-drawer h4{font-family:var(--display);font-size:20px;margin-bottom:14px}
+.grab-drawer .grab-cat{margin-bottom:16px}
+.grab-drawer .grab-cat-name{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-deep);margin-bottom:8px}
+.grab-drawer .grab-items{font-family:var(--serif);font-size:15px;color:var(--ink-soft);line-height:1.6}
+.grab-toggle{font-family:var(--mono);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-deep);background:none;border:1px solid var(--gold);padding:8px 16px;cursor:pointer;margin-top:12px;transition:background .3s,color .3s}
+.grab-toggle:hover{background:var(--gold);color:var(--paper)}
+
+footer{padding:clamp(40px,8vw,64px) var(--pad);text-align:center;border-top:1px solid var(--hairline);margin-top:clamp(40px,8vw,64px)}
+.ornament{font-family:var(--display);font-size:28px;color:var(--gold);margin-bottom:16px;letter-spacing:.4em}
+.footer-line{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--ink-soft);margin-bottom:6px}
+.footer-meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--warm-gray)}
+.back-bar{position:sticky;top:0;z-index:10;background:rgba(245,241,234,.92);backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid var(--hairline);padding:14px var(--pad);padding-top:max(14px,env(safe-area-inset-top));display:none;align-items:center;justify-content:space-between}
+.back-bar.visible{display:flex}
+.back-btn{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;background:0;border:0;color:var(--ink);cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:8px}
+.back-btn::before{content:"\2190";font-family:var(--serif);font-size:14px}
+.back-meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--warm-gray)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.stagger>*{opacity:0;animation:fadeUp .7s cubic-bezier(.2,.8,.2,1) forwards}
+.stagger>*:nth-child(1){animation-delay:.05s}.stagger>*:nth-child(2){animation-delay:.12s}.stagger>*:nth-child(3){animation-delay:.19s}.stagger>*:nth-child(4){animation-delay:.26s}.stagger>*:nth-child(5){animation-delay:.33s}.stagger>*:nth-child(6){animation-delay:.4s}.stagger>*:nth-child(7){animation-delay:.47s}.stagger>*:nth-child(8){animation-delay:.54s}
+.hidden{display:none !important}
+@media(max-width:480px){body{font-size:16px}.city-card{padding:22px 18px}.city-card .city-name{font-size:24px}.venue-name{font-size:20px}.venue-hood{font-size:9px}.venue-note{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="back-bar" id="backBar"><button class="back-btn" id="backBtn">All Cities</button><span class="back-meta" id="backMeta"></span></div>
+<section id="home">
+<header class="masthead"><div class="wordmark">Layover<span class="dot">.</span></div><div class="tagline">Atlas for the Operator on the Move</div><div class="serial">No. 001 &middot; Founder Edition &middot; v2</div></header>
+<div class="hero"><span class="eyebrow">An Invitation</span><h1 class="hero-title">Travel without<br /><span class="accent">compromise.</span></h1><p class="hero-sub">A curated atlas for those who refuse hotel gyms, airport food, and 4-star averages. Every venue chosen by hand, vetted by taste.</p></div>
+<div class="section-rule"><span class="line"></span><span class="label">Choose Your City</span><span class="line"></span></div>
+<div class="city-grid stagger" id="cityGrid"></div>
+</section>
+<section class="city-view" id="cityView"></section>
+<footer><div class="ornament">&middot; &middot; &middot;</div><div class="footer-line">Curated. Never crowdsourced.</div><div class="footer-meta">Layover &middot; MMXXVI</div></footer>
+</div>
+<script>
+const GRAB_LIST = {
+  protein: { label: "Protein", items: "RXBAR (egg white, no BS) / Barebells (~20g protein) / Epic bars (grass-fed meat) / Siggi's Icelandic yogurt (low sugar) / Two Good yogurt (2g sugar) / FAGE 0% plain / Pre-packed hard-boiled eggs / Applegate organic turkey slices / Good Culture cottage cheese" },
+  nuts: { label: "Nuts + Seeds", items: "Macadamia nuts (raw) / Pecans (raw or dry-roasted) / Pistachios (in-shell) / Sunflower seeds (shelled) / Walnuts / 365 raw mixed nuts (no peanuts, no added oils)" },
+  berries: { label: "Berries + Fruit (Organic)", items: "Blueberries / Raspberries / Blackberries / Strawberries / Bananas / Avocados (grab 2)" },
+  drinks: { label: "Drinks", items: "GT's Synergy kombucha (Gingerade or Trilogy) / Health-Ade kombucha / Ginger-turmeric wellness shots / Harmless Harvest coconut water / Topo Chico / Suja Uber Greens juice" },
+  breakfast: { label: "Breakfast Assembly", items: "Purely Elizabeth granola (ancient grain) / Bob's Red Mill oats + chia seeds / MALK or Califia almond milk / Justin's almond butter squeeze packs" },
+  snacks: { label: "Snacks", items: "Hu Kitchen dark chocolate / gimMe seaweed snacks / Chomps meat sticks (Whole30) / Lundberg rice cakes + almond butter / LMNT electrolytes" }
+};
+
+const CATS = [
+  { key:"gyms",    label:"Premium Gyms" },
+  { key:"food",    label:"Healthy Food" },
+  { key:"grocery", label:"Healthy Grocery" },
+  { key:"recovery",label:"Recovery" },
+  { key:"cardio",  label:"Outdoor Cardio Routes" },
+  { key:"coffee",  label:"Specialty Coffee" },
+  { key:"classes", label:"Group Fitness" }
+];
+
+const D = {
+atlanta:{name:"Atlanta",state:"Georgia",hoods:"Buckhead \xb7 Westside \xb7 Midtown \xb7 Inman Park",categories:{
+gyms:[
+{name:"Carbon Atlanta",hood:"Buckhead",note:"The reference. Bumper plates, real iron, no apologies.",tags:["Drop-in","Strength"]},
+{name:"Stronghold Athletic Club",hood:"Buckhead",note:"Members-mostly, day passes available. Treats lifting like a craft.",tags:["Drop-in","Strength"]},
+{name:"Equinox Buckhead",hood:"Buckhead",note:"Guest pass + steam room in the same hour. Reliable.",tags:["Guest pass","Full service"]},
+{name:"Iron Tribe Fitness",hood:"Westside",note:"Coached strength + conditioning, drop-in friendly.",tags:["Drop-in","Coached"]}
+],
+food:[
+{name:"True Food Kitchen",hood:"Lenox",note:"Anti-inflammatory, Dr. Weil menu. The anchor of the taste profile.",tags:["Bowls","Plant-forward","Founder pick"]},
+{name:"Flower Child",hood:"Buckhead",note:"Same parent company as True Food. Bowls, wraps, plant-forward with protein.",tags:["Bowls","Wraps","Founder pick"]},
+{name:"Sweetgreen",hood:"Multiple",note:"The Harvest Bowl is a 600-calorie reset button. Predictable in the best way.",tags:["Bowls","Quick","Founder pick"]},
+{name:"True Food Kitchen",hood:"Smyrna",note:"Same chain, Cumberland area. Confirms this is a repeat-visit brand.",tags:["Bowls","Plant-forward","Founder pick"]},
+{name:"UpBeat",hood:"West Midtown",note:"Local Atlanta healthy fast-casual. Smoothies, bowls, clean ingredients.",tags:["Bowls","Smoothies","Founder pick"]},
+{name:"Kale Me Crazy",hood:"Multiple",note:"Smoothie bowls, wraps, juices. The Atlanta default for a quick macro-friendly lunch.",tags:["Bowls","Quick"]},
+{name:"CAVA",hood:"Multiple",note:"Mediterranean grain bowls, customizable proteins. Between Sweetgreen and Chipotle in speed.",tags:["Bowls","Mediterranean"]},
+{name:"Gusto!",hood:"Midtown",note:"Mediterranean counter-service. Hummus bowls, falafel, grilled chicken. Bright aesthetic.",tags:["Bowls","Mediterranean"]},
+{name:"Farm Burger",hood:"Multiple",note:"Grass-fed burgers, lettuce-wrap option. For when you want protein-forward.",tags:["Grass-fed","Protein"]}
+],
+grocery:[
+{name:"Whole Foods Market",hood:"Buckhead (Paces Ferry)",note:"The gold standard. Hot bar for emergencies, best organic selection in the city.",tags:["Organic","Hot bar"]},
+{name:"Whole Foods Market",hood:"Midtown (Ponce de Leon)",note:"Walkable from Midtown hotels. Strong prepared foods section.",tags:["Organic","Walkable"]},
+{name:"Sprouts Farmers Market",hood:"West Midtown",note:"Cheaper than Whole Foods, excellent bulk nuts and seeds section.",tags:["Bulk","Value"]},
+{name:"Fresh Market",hood:"Buckhead",note:"Southeast chain, good prepared foods, premium produce.",tags:["Prepared foods","Premium"]}
+],
+recovery:[
+{name:"Restore Hyper Wellness",hood:"Buckhead",note:"Cryo, IV, infrared, red light. Membership unlocks the whole city.",tags:["Cryo","IV","Sauna"]},
+{name:"Float Atlanta",hood:"Decatur",note:"Sensory deprivation done right. 60 minutes erases two days of travel.",tags:["Float"]},
+{name:"Hush Float Spa",hood:"Buckhead",note:"Smaller, cleaner, less crystals-in-the-lobby than competitors.",tags:["Float","Massage"]}
+],
+cardio:[
+{name:"Atlanta BeltLine \u2014 Eastside Trail",hood:"O4W \u2192 Piedmont",note:"3 miles paved, traffic-free. Start at Krog Street Market. Zone 2 paradise.",tags:["Run","Paved"]},
+{name:"Piedmont Park Loop",hood:"Midtown",note:"1.95-mile loop. Counter-clockwise. Skyline on the back stretch.",tags:["Run","Loop"]},
+{name:"Chattahoochee River \u2014 Cochran Shoals",hood:"Sandy Springs",note:"Soft trail, river breeze, real elevation. 20 min from Buckhead.",tags:["Trail","Nature"]},
+{name:"Silver Comet Trail",hood:"Smyrna trailhead",note:"61 miles of paved rail-to-trail. Bring a bike or run long.",tags:["Long runs","Cycling"]}
+],
+coffee:[
+{name:"Octane Coffee",hood:"Westside",note:"Atlanta's flagship third-wave. Single-origin pour-overs.",tags:["Pour-over","Espresso"]},
+{name:"Brash Coffee",hood:"Westside Provisions",note:"Tiny, perfect. The cortado is the move.",tags:["Espresso","Quick"]},
+{name:"Spiller Park Coffee",hood:"Ponce City Market",note:"Inside PCM, a BeltLine run feels intentional ending here.",tags:["Espresso","Convenient"]},
+{name:"East Pole Coffee",hood:"Buckhead",note:"Roaster + cafe. The kind of place you'd take a VC for a walking meeting.",tags:["Roaster","Espresso"]}
+],
+classes:[
+{name:"Barry's Buckhead",hood:"Buckhead",note:"Red room. The 6 AM crowd is the city's most-driven 50 people.",tags:["HIIT","Cardio"]},
+{name:"[solidcore] Inman Park",hood:"Inman Park",note:"50 min of slow-burn Megaformer. The hardest 'low-impact' you'll ever do.",tags:["Pilates","Low-impact"]},
+{name:"F45 Westside",hood:"Westside",note:"Functional circuits, 45 minutes. Drop-in between flights.",tags:["HIIT","Functional"]},
+{name:"Rumble Boxing",hood:"Buckhead",note:"Boxing + strength. Better than the hotel treadmill.",tags:["Boxing","HIIT"]}
+]}},
+
+chattanooga:{name:"Chattanooga",state:"Tennessee",hoods:"Northshore \xb7 Downtown \xb7 Southside",categories:{
+gyms:[
+{name:"Iron Tribe Fitness",hood:"Hixson",note:"Coached strength + conditioning. Drop-ins welcomed.",tags:["Drop-in","Coached"]},
+{name:"Sportsbarn Downtown",hood:"Downtown",note:"Full-service club. Real equipment, pool, day passes.",tags:["Day pass","Full service"]},
+{name:"The Health Department Gym",hood:"Southside",note:"Boutique strength studio. Smaller, but the equipment is right.",tags:["Boutique","Strength"]}
+],
+food:[
+{name:"Local Juice + Kitchen",hood:"Northshore",note:"Cold-pressed juices, bowls, real protein. The ginger-turmeric shot is the move.",tags:["Bowls","Juice","Founder pick"]},
+{name:"Cashew",hood:"Downtown",note:"Plant-based, beautifully plated. Even carnivores leave satisfied.",tags:["Plant-based"]},
+{name:"Conscious Soul Wellness",hood:"Highland Park",note:"Vegan comfort food. Smoothie bowls and rice bowls done right.",tags:["Plant-based","Bowls"]},
+{name:"Main Street Meats",hood:"Southside",note:"Butcher + restaurant. Grass-fed, grain bowls with real protein.",tags:["Grass-fed","Protein"]},
+{name:"Yellow Deli",hood:"McCallie Ave",note:"Local institution. Open early. Simple food made carefully.",tags:["Cafe","Early"]}
+],
+grocery:[
+{name:"Whole Foods Market",hood:"Hixson Pike",note:"Signal Mountain area. The only reliable Whole Foods near downtown.",tags:["Organic"]},
+{name:"Earth Fare",hood:"Signal Mountain",note:"Organic focus, solid prepared foods, local produce.",tags:["Organic","Local"]},
+{name:"Publix",hood:"Multiple",note:"Not Whole Foods tier, but has a decent organic section in a pinch.",tags:["Backup"]}
+],
+recovery:[
+{name:"Float Chattanooga",hood:"Northshore",note:"60-minute float tank. Cheaper than most cities, on par with Atlanta quality.",tags:["Float"]},
+{name:"Restore Hyper Wellness",hood:"Hamilton Place",note:"Cryo, IV, infrared. Standard Restore experience.",tags:["Cryo","IV"]}
+],
+cardio:[
+{name:"Tennessee Riverwalk",hood:"Downtown",note:"13 miles paved along the river. Start at Walnut Street Bridge for best views.",tags:["Run","Paved"]},
+{name:"Walnut Street Bridge",hood:"Downtown \u2194 Northshore",note:"Pedestrian-only, half-mile each way. Sunset is the moment.",tags:["Walk","Scenic"]},
+{name:"Stringer's Ridge",hood:"Northshore",note:"Mountain bike + hiking with downtown views. Real elevation.",tags:["Trail","Elevation"]}
+],
+coffee:[
+{name:"Mad Priest Coffee",hood:"Multiple",note:"Refugee-employing roaster. Single-origin. The flagship espresso in the city.",tags:["Roaster","Espresso"]},
+{name:"Goodman Coffee Roasters",hood:"Northshore",note:"Tight roastery cafe. Pour-overs are the play.",tags:["Pour-over","Roaster"]},
+{name:"Velo Coffee",hood:"Downtown",note:"Cycling-themed but the espresso is serious.",tags:["Espresso","Quick"]},
+{name:"Stone Cup Roasting",hood:"Frazier Ave",note:"Indie roaster. Reliable, on the Riverwalk path.",tags:["Roaster","Cafe"]}
+],
+classes:[
+{name:"F45 Chattanooga",hood:"Northshore",note:"Standard F45 format, drop-in friendly.",tags:["HIIT","Functional"]},
+{name:"Pure Barre",hood:"Hamilton Place",note:"Low-impact between heavier days. Drop-in available.",tags:["Barre","Low-impact"]},
+{name:"Orangetheory",hood:"Hamilton Place",note:"Heart-rate 60-min HIIT. Drop-in pricing.",tags:["HIIT","Cardio"]}
+]}},
+
+nyc:{name:"New York",state:"New York",hoods:"Tribeca \xb7 Flatiron \xb7 West Village \xb7 Williamsburg",categories:{
+gyms:[
+{name:"DOGPOUND",hood:"Tribeca",note:"Celebrity-aesthetic, but the work is real. The benchmark luxury gym.",tags:["Trainer","Premium"]},
+{name:"Equinox Hudson Yards",hood:"Hudson Yards",note:"Three floors, full recovery suite, sky views. Most-equipped Equinox in America.",tags:["Guest pass","Full service"]},
+{name:"The Wright Fit",hood:"Tribeca",note:"Quiet, premium, inside the Greenwich Hotel. Day rates if you ask.",tags:["Premium","Quiet"]},
+{name:"Solace NYC",hood:"Tribeca",note:"Strength-first. Serious, restrained, expensive.",tags:["Strength","Premium"]}
+],
+food:[
+{name:"True Food Kitchen",hood:"Multiple",note:"The anchor. Anti-inflammatory, seasonal bowls + plates.",tags:["Bowls","Plant-forward"]},
+{name:"Sweetgreen",hood:"Flatiron flagship",note:"The NYC flagship. Faster and more accurate than franchises elsewhere.",tags:["Bowls","Quick"]},
+{name:"Springbone Kitchen",hood:"West Village",note:"Bone broth + grain bowls + grass-fed. The bone broth lattes work.",tags:["Grass-fed","Bowls"]},
+{name:"Hu Kitchen",hood:"Greenwich Village",note:"Paleo-leaning, unprocessed. Cassava flour pizza is legitimate.",tags:["Paleo","Bowls"]},
+{name:"Dig",hood:"Multiple",note:"Seasonal grain + protein bowls. NYC-native Sweetgreen competitor.",tags:["Bowls","Seasonal"]},
+{name:"Just Salad",hood:"Multiple",note:"Build-your-own, fast, macro-friendly. Nearly 100 locations.",tags:["Bowls","Quick"]},
+{name:"Honeybrains",hood:"Multiple",note:"Brain-health-focused. Grain bowls, salads, smoothies.",tags:["Bowls","Functional"]},
+{name:"Pura Vida",hood:"Expanding",note:"Miami-born. Acai bowls, smoothies, clean breakfast. Instagram-native.",tags:["Bowls","Acai"]}
+],
+grocery:[
+{name:"Whole Foods \u2014 Bowery",hood:"Lower East Side",note:"The NYC flagship. Massive, well-stocked, worth the trip.",tags:["Organic","Flagship"]},
+{name:"Whole Foods \u2014 Columbus Circle",hood:"Upper West Side",note:"Convenient to Midtown hotels. Solid prepared foods.",tags:["Organic","Convenient"]},
+{name:"Trader Joe's \u2014 Union Square",hood:"Union Square",note:"Affordable pre-packaged healthy options. Wine shop next door.",tags:["Affordable","Snacks"]},
+{name:"Erewhon",hood:"Expanding NYC",note:"The LA wellness mothership, opening NYC locations. If in range, it's the reference.",tags:["Premium","Curated"]}
+],
+recovery:[
+{name:"Remedy Place",hood:"Flatiron",note:"The category leader. Cold plunge, sauna, hyperbaric, IV.",tags:["Cold plunge","Sauna","Hyperbaric"]},
+{name:"Bathhouse Williamsburg",hood:"Williamsburg",note:"Russian-Turkish aesthetic, modern execution. Worth the ferry.",tags:["Sauna","Cold plunge"]},
+{name:"Othership",hood:"Flatiron",note:"Guided sauna + ice bath classes. Group format makes you stay longer.",tags:["Sauna","Cold plunge","Guided"]},
+{name:"HigherDOSE",hood:"Williamsburg",note:"Infrared sauna + red light + PEMF. Solo pods, 45-min session.",tags:["Infrared","Red light"]}
+],
+cardio:[
+{name:"Central Park Reservoir Loop",hood:"Central Park",note:"1.58 miles, soft track, no cars. Most-photographed run in America.",tags:["Run","Loop"]},
+{name:"Hudson River Greenway",hood:"West Side",note:"11 miles fully paved. Battery to GW Bridge if you want a story.",tags:["Run","Long"]},
+{name:"Brooklyn Bridge Park",hood:"DUMBO",note:"1.3 miles waterfront. Manhattan as backdrop. Go at sunrise.",tags:["Run","Scenic"]},
+{name:"Riverside Park",hood:"Upper West Side",note:"Trees, river, fewer tourists than Central Park.",tags:["Run","Quiet"]}
+],
+coffee:[
+{name:"Devoci\u00f3n",hood:"Williamsburg",note:"Direct-trade Colombian. Most beautiful coffee shop in NYC.",tags:["Roaster","Pour-over"]},
+{name:"La Cabra",hood:"East Village",note:"Danish import, Nordic minimalism, exceptional espresso.",tags:["Espresso","Roaster"]},
+{name:"Sey Coffee",hood:"Bushwick",note:"Roaster's roaster. Light, bright, expensive, worth it.",tags:["Roaster","Pour-over"]},
+{name:"Bluestone Lane",hood:"Tribeca",note:"Australian flat whites. Excellent breakfast bowls.",tags:["Espresso","Cafe"]}
+],
+classes:[
+{name:"Barry's Tribeca",hood:"Tribeca",note:"The original red room. Most consistent in the city.",tags:["HIIT","Cardio"]},
+{name:"Rumble Boxing",hood:"Flatiron",note:"Boxing + dumbbell. The 7 AM crowd is real.",tags:["Boxing","HIIT"]},
+{name:"[solidcore]",hood:"West Village",note:"Megaformer pilates. Book 48 hours ahead.",tags:["Pilates","Low-impact"]},
+{name:"SoulCycle",hood:"NoHo",note:"45-min cardio with a soundtrack you'll remember.",tags:["Cycling","Cardio"]}
+]}},
+
+silicon_valley:{name:"Silicon Valley",state:"California",hoods:"San Jose \xb7 Palo Alto \xb7 San Francisco \xb7 Mountain View",categories:{
+gyms:[
+{name:"Equinox Embarcadero",hood:"SF",note:"Bay views, full equipment, recovery wing. Easiest premium guest day pass.",tags:["Guest pass","Full service"]},
+{name:"Fitness SF",hood:"SF Embarcadero",note:"Massive, real iron. Day passes are cheap. The opposite of boutique.",tags:["Day pass","Strength"]},
+{name:"Crunch SoMa",hood:"SF SoMa",note:"Less aesthetic, more equipment. Strong free-weight selection.",tags:["Day pass","Functional"]}
+],
+food:[
+{name:"True Food Kitchen",hood:"Santana Row, SJ",note:"The anchor. Anti-inflammatory, right in Santana Row. Perfect for Google I/O downtime.",tags:["Bowls","Plant-forward"]},
+{name:"Sweetgreen",hood:"Multiple Bay Area",note:"Reliable bowl across the Peninsula and SF. The standard.",tags:["Bowls","Quick"]},
+{name:"Souvla",hood:"Hayes Valley / Palo Alto",note:"Greek rotisserie. The lamb salad is a perfect 600-calorie lunch.",tags:["Grilled","Bowls"]},
+{name:"Mixt",hood:"SF Marina / FiDi",note:"California salads done at-scale-right. Hot Mixt with extra protein.",tags:["Bowls","Quick"]},
+{name:"Vitality Bowls",hood:"Multiple South Bay",note:"Founded in San Jose. Acai bowls, smoothies. Strong local presence.",tags:["Bowls","Acai"]},
+{name:"Oren's Hummus",hood:"Multiple Peninsula",note:"Israeli/Mediterranean, hummus bowls, grilled chicken. Bright, fast.",tags:["Bowls","Mediterranean"]},
+{name:"The Plant Cafe",hood:"SF Embarcadero",note:"Plant-forward, not plant-only. Bowls, smoothies, real protein.",tags:["Bowls","Plant-forward"]},
+{name:"Tender Greens",hood:"Multiple",note:"Seasonal plates, farm-driven. The SoCal Sweetgreen, slightly more sit-down.",tags:["Bowls","Seasonal"]}
+],
+grocery:[
+{name:"Whole Foods",hood:"Cupertino",note:"Strong South Bay location near Apple Park. Well-stocked organic.",tags:["Organic"]},
+{name:"Whole Foods",hood:"Palo Alto",note:"Stanford-adjacent. Good prepared foods for hotel room stocking.",tags:["Organic","Convenient"]},
+{name:"Sprouts",hood:"Multiple South Bay",note:"Cheaper than Whole Foods, great bulk nuts section.",tags:["Bulk","Value"]},
+{name:"Erewhon",hood:"SF",note:"If SF location is open, it's the reference store. Check first.",tags:["Premium","Curated"]},
+{name:"Trader Joe's",hood:"Multiple",note:"Affordable, strong pre-packaged healthy options.",tags:["Affordable","Snacks"]}
+],
+recovery:[
+{name:"Onsen",hood:"SF Mission",note:"Restored Japanese bathhouse. Sauna + cold plunge + hot soak. Quiet, beautiful.",tags:["Sauna","Cold plunge"]},
+{name:"Reviv SF",hood:"SF Union Square",note:"IV therapy bar. Useful after a 6-hour flight + 8 hours of meetings.",tags:["IV"]},
+{name:"Archimedes Banya",hood:"SF Bayview",note:"Russian banya. Less polished than Onsen, more authentic.",tags:["Sauna","Cold plunge"]}
+],
+cardio:[
+{name:"Embarcadero Promenade",hood:"SF",note:"3+ miles paved waterfront. Bay Bridge to Pier 39. Before your 9 AM.",tags:["Run","Paved"]},
+{name:"Crissy Field Loop",hood:"SF Marina",note:"Flat, scenic, Golden Gate in peripheral vision. 2.5-mile out-and-back.",tags:["Run","Scenic"]},
+{name:"Lands End Trail",hood:"SF",note:"Cliffside, real hills, fog rolling in. 3.4 miles, harder than it looks.",tags:["Trail","Elevation"]},
+{name:"Los Gatos Creek Trail",hood:"San Jose",note:"9.7 miles paved. Flat, tree-lined, runs through downtown SJ. Zone 2 ready.",tags:["Run","Long","Paved"]}
+],
+coffee:[
+{name:"Sightglass",hood:"SF SoMa",note:"Flagship roastery. Two-story, perfect espresso.",tags:["Roaster","Espresso"]},
+{name:"Saint Frank",hood:"SF Russian Hill",note:"Direct-trade, single-origin. The cortado is benchmark.",tags:["Espresso","Roaster"]},
+{name:"Ritual Coffee",hood:"SF Mission",note:"OG SF third-wave. Less hype, more substance.",tags:["Pour-over","Roaster"]},
+{name:"Chromatic Coffee",hood:"San Jose",note:"Santa Cruz Mountains roaster with SJ cafe. The South Bay standard.",tags:["Roaster","Espresso"]}
+],
+classes:[
+{name:"Barry's Marina",hood:"SF Marina",note:"Most-attended in SF. Full red-room energy.",tags:["HIIT","Cardio"]},
+{name:"SoulCycle SoMa",hood:"SF SoMa",note:"Easy walk from downtown hotels. Book 24h ahead.",tags:["Cycling","Cardio"]},
+{name:"[solidcore] Cow Hollow",hood:"SF",note:"Megaformer pilates. The class before a flight.",tags:["Pilates","Low-impact"]},
+{name:"F45 SoMa",hood:"SF SoMa",note:"Drop-in friendly, 45 min, no commitment.",tags:["HIIT","Functional"]}
+]}},
+
+austin:{name:"Austin",state:"Texas",hoods:"Downtown \xb7 East Austin \xb7 South Lamar \xb7 Domain",categories:{
+gyms:[
+{name:"Onnit Gym",hood:"South Austin",note:"The famous one. Steel maces, kettlebells, sandbags. Drop-ins welcomed.",tags:["Drop-in","Functional"]},
+{name:"Castle Hill Fitness",hood:"Downtown",note:"Local institution. Real equipment, day passes.",tags:["Day pass","Full service"]},
+{name:"Big Tex Gym",hood:"East Austin",note:"Old-school iron. Powerlifting-friendly. Less Equinox, more Rocky.",tags:["Strength","Day pass"]},
+{name:"Lift Society",hood:"South Lamar",note:"Boutique strength + conditioning. Quieter than Onnit, equally serious.",tags:["Coached","Strength"]}
+],
+food:[
+{name:"True Food Kitchen",hood:"Domain",note:"The anchor. Reliable anti-inflammatory menu.",tags:["Bowls","Plant-forward"]},
+{name:"Sweetgreen",hood:"Multiple",note:"Reliable bowl. The standard.",tags:["Bowls","Quick"]},
+{name:"Flower Child",hood:"Multiple",note:"Same Fox family. Bowls + wraps, plant-forward with protein.",tags:["Bowls","Wraps"]},
+{name:"Picnik",hood:"Burnet Rd",note:"Paleo + allergen-friendly. Bone broth lattes, grain-free pastries. Austin weird-health flagship.",tags:["Paleo","Cafe"]},
+{name:"JuiceLand",hood:"Multiple",note:"Austin institution. Smoothies, bowls, juices. Order the Originator.",tags:["Bowls","Juice"]},
+{name:"Casa de Luz",hood:"South Austin",note:"Macrobiotic, fixed daily menu, no choices. The reset meal.",tags:["Macro","Healing"]},
+{name:"Snap Kitchen",hood:"Multiple",note:"Grab-and-go meal prep, macro-labeled. Hotel-room-dinner scenario.",tags:["Grab-and-go","Macro"]},
+{name:"CAVA",hood:"Multiple",note:"Mediterranean bowls. Reliable everywhere.",tags:["Bowls","Mediterranean"]}
+],
+grocery:[
+{name:"Whole Foods \u2014 Downtown",hood:"Downtown (5th + Lamar)",note:"The original flagship HQ store. The Whole Foods that started it all. Massive.",tags:["Organic","Flagship","Historic"]},
+{name:"Whole Foods \u2014 Domain",hood:"Domain",note:"Newer, clean, well-organized. Strong prepared foods.",tags:["Organic","Convenient"]},
+{name:"Sprouts",hood:"Multiple",note:"Good bulk section for nuts and seeds. Cheaper than WF.",tags:["Bulk","Value"]},
+{name:"Natural Grocers",hood:"Multiple",note:"Organic-only policy. Strong supplement aisle.",tags:["Organic","Supplements"]},
+{name:"Trader Joe's",hood:"Arboretum / Downtown",note:"Affordable, unique snacks. Weaker on fresh produce.",tags:["Affordable","Snacks"]}
+],
+recovery:[
+{name:"Restore Hyper Wellness",hood:"Domain",note:"Standard Restore. Cryo, IV, infrared. Post-flight reset.",tags:["Cryo","IV","Sauna"]},
+{name:"Halcyon Salt Cave",hood:"Spicewood Springs",note:"Halotherapy + float tanks. Different recovery angle.",tags:["Salt","Float"]},
+{name:"Onnit Cryo",hood:"South Austin",note:"Pair with a gym session next door. Walk-in cryo.",tags:["Cryo"]}
+],
+cardio:[
+{name:"Lady Bird Lake Hike-and-Bike",hood:"Downtown",note:"10 miles around the lake. The iconic Austin run. Inner 3-mile loop if short on time.",tags:["Run","Loop","Long"]},
+{name:"Barton Creek Greenbelt",hood:"Zilker",note:"7+ miles through limestone canyons. Real elevation, real trees.",tags:["Trail","Elevation"]},
+{name:"Mount Bonnell",hood:"West Austin",note:"Short, steep, view at top. 102 stairs. Do it twice for a workout.",tags:["Hike","Stairs"]},
+{name:"Mueller Lake Park",hood:"Mueller",note:"Paved 1-mile loop. Good when Lady Bird is too far.",tags:["Run","Loop"]}
+],
+coffee:[
+{name:"Greater Goods",hood:"East Austin",note:"Roaster + bright cafe. Pour-overs are the move.",tags:["Roaster","Pour-over"]},
+{name:"Houndstooth",hood:"Frost Bank Downtown",note:"Inside Frost Bank tower. Fast, surprisingly serious.",tags:["Espresso","Quick"]},
+{name:"Cuv\u00e9e Coffee",hood:"East 6th",note:"Roaster's roaster. Nitro on tap. Strong espresso program.",tags:["Roaster","Espresso"]},
+{name:"Ma\u00f1ana",hood:"South Congress Hotel",note:"Convenient if staying SoCo.",tags:["Espresso","Cafe"]}
+],
+classes:[
+{name:"Barry's Domain",hood:"Domain",note:"Newer location. Most-driven 30 people every morning.",tags:["HIIT","Cardio"]},
+{name:"[solidcore] South Lamar",hood:"South Lamar",note:"Megaformer pilates. The travel-day class.",tags:["Pilates","Low-impact"]},
+{name:"F45 East Austin",hood:"East Austin",note:"Functional circuits, drop-in, walk-in welcome.",tags:["HIIT","Functional"]},
+{name:"Orangetheory Mueller",hood:"Mueller",note:"Heart-rate 60-min HIIT. Reliable, drop-in.",tags:["HIIT","Cardio"]}
+]}},
+
+miami:{name:"Miami",state:"Florida",hoods:"Brickell \xb7 Wynwood \xb7 South Beach \xb7 Coral Gables",categories:{
+gyms:[
+{name:"Equinox Brickell",hood:"Brickell",note:"The premium gym anchor in Miami. Full service, guest passes available.",tags:["Guest pass","Full service"]},
+{name:"Anatomy",hood:"Multiple",note:"Miami-native luxury fitness. Multiple locations. Strong free weights + classes.",tags:["Premium","Classes"]},
+{name:"Elev8tion Fitness",hood:"Brickell",note:"Boutique strength + conditioning. Serious, coached, drop-in friendly.",tags:["Coached","Strength"]}
+],
+food:[
+{name:"True Food Kitchen",hood:"Brickell / Aventura",note:"The anchor. Anti-inflammatory menu. Multiple Miami locations.",tags:["Bowls","Plant-forward"]},
+{name:"Sweetgreen",hood:"Multiple",note:"The standard. Reliable bowls and salads.",tags:["Bowls","Quick"]},
+{name:"Pura Vida",hood:"Multiple",note:"Miami-born. Acai bowls, smoothies, clean breakfast. 'No seed oils' badge. The local Flower Child.",tags:["Bowls","Acai","Local icon"]},
+{name:"Carrot Express",hood:"Multiple",note:"Miami staple. Bowls, wraps, smoothies. Higher protein focus than competitors.",tags:["Bowls","High-protein"]},
+{name:"Naked Farmer",hood:"Multiple",note:"Bowl-centric, seasonal, fast. Closest Miami equivalent to Sweetgreen energy.",tags:["Bowls","Seasonal"]},
+{name:"Vale Food Co",hood:"Brickell / Coral Gables",note:"Bowls + wraps, clean macro labels. Beautiful modern interior.",tags:["Bowls","Macro-labeled"]},
+{name:"Dr. Smood",hood:"Wynwood / Design District",note:"Organic cafe, smoothies, grain bowls. The Erewhon of Miami.",tags:["Bowls","Organic"]},
+{name:"Planta",hood:"South Beach",note:"Upscale plant-based. Not fast-casual but fits anti-inflammatory criteria.",tags:["Plant-based","Upscale"]}
+],
+grocery:[
+{name:"Whole Foods \u2014 Brickell",hood:"Brickell",note:"Walking distance from most Brickell hotels. Strong hot bar.",tags:["Organic","Walkable"]},
+{name:"Whole Foods \u2014 South Beach",hood:"Alton Rd, SoBe",note:"Beach-adjacent. Stock up before hitting the sand.",tags:["Organic","Beach"]},
+{name:"Whole Foods \u2014 Coral Gables",hood:"Coral Gables",note:"Quieter, well-organized. Good wine selection too.",tags:["Organic","Calm"]},
+{name:"Sprouts",hood:"Aventura / Kendall",note:"Bulk nuts and seeds. Slightly further from the core.",tags:["Bulk","Value"]},
+{name:"Fresh Market",hood:"Coral Gables / Aventura",note:"Southeast chain, premium produce, solid prepared foods.",tags:["Prepared foods","Premium"]}
+],
+recovery:[
+{name:"Remedy Place",hood:"South Beach",note:"The category leader expands to Miami. Cold plunge, sauna, hyperbaric.",tags:["Cold plunge","Sauna","Hyperbaric"]},
+{name:"Restore Hyper Wellness",hood:"Multiple",note:"Cryo, IV, infrared. Standard Restore reliability.",tags:["Cryo","IV"]},
+{name:"The Standard Spa",hood:"Miami Beach",note:"Hydrotherapy, hammam, mud lounge. More spa than recovery but qualifies.",tags:["Sauna","Spa"]}
+],
+cardio:[
+{name:"Rickenbacker Causeway",hood:"Key Biscayne",note:"Bridge run to Key Biscayne. 3 miles each way, ocean on both sides, sunrise perfection.",tags:["Run","Scenic","Bridge"]},
+{name:"South Beach Boardwalk",hood:"South Beach",note:"Paved path from South Pointe to Mid-Beach. 4+ miles, flat, ocean breeze.",tags:["Run","Flat","Beach"]},
+{name:"Bayfront Park to Brickell Key",hood:"Downtown / Brickell",note:"Short loop but skyline views. 2 miles, walkable from most hotels.",tags:["Run","Loop","Urban"]},
+{name:"Key Biscayne \u2014 Bill Baggs Trail",hood:"Key Biscayne",note:"Through the state park to the lighthouse. Shaded, breezy, real nature.",tags:["Trail","Nature"]}
+],
+coffee:[
+{name:"Per'La Specialty Roasters",hood:"Wynwood",note:"Specialty Colombian. Beautiful Wynwood space. Strong espresso.",tags:["Roaster","Espresso"]},
+{name:"All Day",hood:"Multiple",note:"Australian-inspired, flat whites, healthy bowls. Morning-meeting spot.",tags:["Espresso","Cafe"]},
+{name:"Panther Coffee",hood:"Wynwood / Coconut Grove",note:"Miami's OG specialty. Roasts in-house, pour-overs, single-origin.",tags:["Roaster","Pour-over"]},
+{name:"OTL",hood:"Brickell",note:"Tiny, serious, fast. The Brickell walking-meeting coffee.",tags:["Espresso","Quick"]}
+],
+classes:[
+{name:"Barry's Brickell",hood:"Brickell",note:"Standard red room. Miami heat makes the post-class walk extra cathartic.",tags:["HIIT","Cardio"]},
+{name:"Rumble Boxing",hood:"Brickell",note:"Boxing + strength. Drop-in at the door.",tags:["Boxing","HIIT"]},
+{name:"[solidcore] Multiple",hood:"Brickell / Coral Gables",note:"Megaformer pilates. The Miami locations are packed early.",tags:["Pilates","Low-impact"]},
+{name:"305 Fitness",hood:"Wynwood",note:"Miami-born dance cardio. Not for everyone but unforgettable.",tags:["Dance","Cardio"]}
+]}},
+
+la:{name:"Los Angeles",state:"California",hoods:"Santa Monica \xb7 West Hollywood \xb7 Venice \xb7 Silver Lake",categories:{
+gyms:[
+{name:"DOGPOUND",hood:"West Hollywood",note:"Same benchmark luxury as NYC. Trainer-led, by appointment.",tags:["Trainer","Premium"]},
+{name:"Equinox",hood:"Multiple",note:"Multiple LA locations. Century City and Santa Monica are the best.",tags:["Guest pass","Full service"]},
+{name:"Gold's Gym Venice",hood:"Venice",note:"The original Mecca of Bodybuilding. Tourist-y but real iron.",tags:["Day pass","Strength","Iconic"]},
+{name:"Unbreakable Performance Center",hood:"West Hollywood",note:"Celebrity athletes train here. Serious facility, day rates exist.",tags:["Premium","Performance"]}
+],
+food:[
+{name:"True Food Kitchen",hood:"Santa Monica / Multiple",note:"The anchor. Multiple LA locations. Reliable anti-inflammatory.",tags:["Bowls","Plant-forward"]},
+{name:"Sweetgreen",hood:"Multiple",note:"Everywhere in LA. The standard.",tags:["Bowls","Quick"]},
+{name:"Flower Child",hood:"Multiple",note:"Multiple LA locations. Same Fox family, same quality.",tags:["Bowls","Wraps"]},
+{name:"Tender Greens",hood:"Multiple (LA-born)",note:"The original California farm-to-counter. Seasonal plates, real grilled proteins.",tags:["Bowls","Seasonal","Local icon"]},
+{name:"Mendocino Farms",hood:"Multiple (LA-born)",note:"Chef-driven bowls + sandwiches. Bright rooms, fast.",tags:["Bowls","Sandwiches"]},
+{name:"Tocaya Modern Mexican",hood:"Multiple",note:"Healthy Mexican bowls, burritos. Anti-inflammatory Mexican food done well.",tags:["Bowls","Mexican"]},
+{name:"Lemonade",hood:"Multiple",note:"Cafeteria-style seasonal. Point at the vegetables you want. Fast, visual.",tags:["Bowls","Seasonal"]},
+{name:"Erewhon",hood:"Multiple",note:"The LA wellness mothership. Smoothie bar + hot bar. $19 smoothie is cultural, food is real.",tags:["Bowls","Premium","Iconic"]},
+{name:"Kreation",hood:"Multiple",note:"Organic juice bar + healthy cafe. Cold-pressed juices, bowls, wraps. Venice Beach UpBeat.",tags:["Bowls","Juice"]},
+{name:"Urth Caffe",hood:"Multiple",note:"Organic coffee + healthy plates. Beautiful interiors, strong bowl menu.",tags:["Bowls","Cafe"]}
+],
+grocery:[
+{name:"Erewhon",hood:"Multiple (Venice, Silver Lake, Studio City, Beverly Hills, etc.)",note:"The reference store. Multiple locations. Smoothie bar, hot bar, curated snacks. Premium pricing.",tags:["Premium","Curated","Iconic"]},
+{name:"Whole Foods \u2014 Venice",hood:"Venice / Lincoln Blvd",note:"Strong location near the beach. Good prepared foods.",tags:["Organic","Beach"]},
+{name:"Whole Foods \u2014 Santa Monica",hood:"Santa Monica",note:"Well-stocked. Walking distance from Santa Monica hotels.",tags:["Organic","Walkable"]},
+{name:"Bristol Farms",hood:"WeHo / Beverly Hills",note:"Premium local chain, similar tier to Erewhon. Strong produce.",tags:["Premium","Local"]},
+{name:"Sprouts",hood:"Multiple",note:"Good value, strong bulk nuts. Multiple LA locations.",tags:["Bulk","Value"]}
+],
+recovery:[
+{name:"Remedy Place",hood:"West Hollywood",note:"The category leader. Cold plunge, sauna, hyperbaric, IV.",tags:["Cold plunge","Sauna","Hyperbaric"]},
+{name:"Pause Float Studio",hood:"Venice / Westwood",note:"Float tanks + infrared sauna. Clean, modern.",tags:["Float","Infrared"]},
+{name:"Shape House",hood:"Multiple",note:"Urban sweat lodge. Infrared sweat bed + guided meditation.",tags:["Infrared","Sweat"]},
+{name:"Next Health",hood:"West Hollywood",note:"Longevity + performance clinic. IV, cryo, hyperbaric. More medical.",tags:["IV","Cryo","Longevity"]}
+],
+cardio:[
+{name:"Santa Monica Beach Path",hood:"Santa Monica \u2192 Venice",note:"Paved path along the beach. 3+ miles, flat, iconic. The LA run.",tags:["Run","Beach","Flat"]},
+{name:"Runyon Canyon",hood:"Hollywood Hills",note:"2.5 miles, real hills, city views. The tourist run, but it's good.",tags:["Hike","Elevation","Views"]},
+{name:"Griffith Park Trails",hood:"Los Feliz",note:"Multiple trail options. Hollywood sign views. 4+ miles, varied terrain.",tags:["Trail","Long"]},
+{name:"Temescal Canyon",hood:"Pacific Palisades",note:"4-mile loop through canyon to ocean views. Quieter than Runyon.",tags:["Trail","Loop","Scenic"]}
+],
+coffee:[
+{name:"Intelligentsia",hood:"Silver Lake / Pasadena",note:"The LA third-wave pioneer. Espresso bar is the benchmark.",tags:["Roaster","Espresso"]},
+{name:"Go Get Em Tiger",hood:"Multiple",note:"LA-born specialty. Strong espresso, good food menu.",tags:["Espresso","Cafe"]},
+{name:"Blue Bottle",hood:"Multiple",note:"Reliable, fast, central. Multiple LA locations.",tags:["Espresso","Quick"]},
+{name:"Verve Coffee",hood:"WeHo / DTLA / Santa Cruz",note:"Santa Cruz roaster with LA outposts. Bright, clean, excellent.",tags:["Roaster","Espresso"]}
+],
+classes:[
+{name:"Barry's WeHo",hood:"West Hollywood",note:"The LA flagship. Celebrity sightings, serious work.",tags:["HIIT","Cardio"]},
+{name:"Dogpound Classes",hood:"West Hollywood",note:"Group training at DOGPOUND. Different from the private sessions.",tags:["HIIT","Strength"]},
+{name:"[solidcore] Multiple",hood:"Multiple",note:"Megaformer pilates across LA. The recovery-day class.",tags:["Pilates","Low-impact"]},
+{name:"SoulCycle Multiple",hood:"Multiple",note:"LA is SoulCycle country. Pick the closest one.",tags:["Cycling","Cardio"]}
+]}},
+
+thirty_a:{name:"Rosemary Beach",state:"+ Alys Beach, Florida (30A)",hoods:"Rosemary Beach \xb7 Alys Beach \xb7 Seaside \xb7 Watercolor",categories:{
+gyms:[
+{name:"The Hub 30A",hood:"Watercolor / 30A",note:"The closest thing to a real gym on 30A. Functional equipment, day passes.",tags:["Day pass","Functional"]},
+{name:"30A Fitness Club",hood:"Seagrove Beach",note:"Small but equipped. Better than any resort gym. Drop-in.",tags:["Drop-in","Boutique"]},
+{name:"Camp 30A",hood:"Rosemary Beach area",note:"Outdoor boot camp-style. Beach workouts, functional. Check schedule.",tags:["Outdoor","Coached"]}
+],
+food:[
+{name:"Raw & Juicy",hood:"Watercolor / Seaside area",note:"Cold-pressed juices, acai bowls, smoothies, light wraps. The closest thing to UpBeat on 30A.",tags:["Bowls","Juice"]},
+{name:"The Citizen",hood:"Alys Beach",note:"Upscale but has clean-ingredient salads, bowls, grilled fish. Nicest room on 30A.",tags:["Grilled","Upscale"]},
+{name:"Chiringo",hood:"Alys Beach",note:"Spanish-inspired seafood, fresh catch, grilled vegetables. Anti-inflammatory and clean.",tags:["Seafood","Grilled"]},
+{name:"Summer Kitchen Cafe",hood:"Rosemary Beach",note:"Local bakery + cafe. Salads, grain plates, clean breakfast. The morning anchor.",tags:["Cafe","Breakfast"]},
+{name:"For the Health of It",hood:"Seaside",note:"Juice bar + healthy snacks + supplements. Small but functional for a pre-beach smoothie.",tags:["Juice","Snacks"]},
+{name:"Great Southern Cafe",hood:"Seaside",note:"Not 'health-forward' branding but grilled fish + seasonal vegetables done well. Order right.",tags:["Seafood","Southern"]}
+],
+grocery:[
+{name:"Publix \u2014 Watersound",hood:"Watersound Crossings",note:"Closest major grocery to 30A. Has organic section but not Whole Foods tier. Stock basics here.",tags:["Backup","Closest"]},
+{name:"Publix \u2014 Inlet Beach",hood:"Inlet Beach",note:"Second closest Publix. Decent organic options.",tags:["Backup"]},
+{name:"Whole Foods \u2014 PCB",hood:"Panama City Beach (30 min west)",note:"Hit this on the way in from NW Florida Beaches airport. Stock up before reaching 30A.",tags:["Organic","Plan ahead"]},
+{name:"Amavida Coffee",hood:"Rosemary Beach",note:"Specialty roaster, some healthy snacks. Not a grocery but covers grab-and-go coffee needs.",tags:["Coffee","Snacks"]},
+{name:"Raw & Juicy",hood:"30A",note:"Doubles as a grab-and-go for juices and light meals when no grocery is nearby.",tags:["Juice","Grab-and-go"]}
+],
+recovery:[
+{name:"The Spa at Alys Beach",hood:"Alys Beach",note:"Resort spa with some recovery-adjacent services. Not cryo, but steam + massage.",tags:["Spa","Massage"]},
+{name:"30A Yoga",hood:"Multiple 30A locations",note:"Beach yoga sessions. Recovery through movement. Check schedule.",tags:["Yoga","Beach"]}
+],
+cardio:[
+{name:"30A Scenic Bike Path",hood:"Full 30A corridor",note:"19 miles paved from Rosemary to Seaside and beyond. Rent a bike, Zone 2 along the coast.",tags:["Cycling","Paved","Scenic"]},
+{name:"Rosemary Beach to Alys Beach Run",hood:"Rosemary \u2192 Alys",note:"2.5 miles along 30A between the two towns. Flat, beautiful, the morning standard.",tags:["Run","Flat"]},
+{name:"Topsail Hill Preserve",hood:"West of 30A",note:"Coastal dune lake trails. Real nature, soft sand, 3+ miles of quiet.",tags:["Trail","Nature"]},
+{name:"Beach Run at Sunrise",hood:"Any 30A beach",note:"Hard-packed sand near the waterline. 3-5 miles. No cars, no crowds before 7 AM.",tags:["Run","Beach"]}
+],
+coffee:[
+{name:"Amavida Coffee",hood:"Rosemary Beach",note:"The coffee anchor. Specialty roaster, organic, fair-trade. Don't skip this.",tags:["Roaster","Organic"]},
+{name:"Wild Bill's Coffee",hood:"Seaside",note:"Not specialty-grade but solid morning coffee in Seaside's central square.",tags:["Cafe","Convenient"]},
+{name:"Cafe Thirty-A area shops",hood:"Various",note:"Several small cafes along 30A serve decent espresso. Ask locals.",tags:["Cafe"]}
+],
+classes:[
+{name:"Camp 30A",hood:"Rosemary Beach area",note:"Outdoor group workouts, beach boot camps. Seasonal schedule.",tags:["Outdoor","HIIT"]},
+{name:"30A Yoga",hood:"Multiple",note:"Beach yoga, studio yoga. Drop-in classes available.",tags:["Yoga","Low-impact"]},
+{name:"The Hub 30A Classes",hood:"Watercolor",note:"Group fitness classes inside The Hub gym. Check schedule.",tags:["HIIT","Functional"]}
+]}}
+};
+
+const STORAGE={favs:"layover.fav.v2",visited:"layover.vis.v2"};
+function loadS(k){try{return new Set(JSON.parse(localStorage.getItem(k)||"[]"))}catch{return new Set()}}
+function saveS(k,s){localStorage.setItem(k,JSON.stringify([...s]))}
+const st={favs:loadS(STORAGE.favs),visited:loadS(STORAGE.visited),city:null};
+function vid(c,k,n){return c+"::"+k+"::"+n}
+
+function renderGrid(){
+  const g=document.getElementById("cityGrid");
+  g.innerHTML=Object.entries(D).map(([k,c],i)=>{
+    const t=Object.values(c.categories).reduce((s,a)=>s+a.length,0);
+    return `<button class="city-card" data-city="${k}"><div class="city-num">No. ${String(i+1).padStart(3,"0")}</div><div class="city-name">${c.name}</div><div class="city-meta">${t} venues curated</div></button>`;
+  }).join("");
+  g.querySelectorAll(".city-card").forEach(b=>b.addEventListener("click",()=>openCity(b.dataset.city)));
+}
+
+function renderCity(ck){
+  const c=D[ck],v=document.getElementById("cityView");
+  const secs=CATS.map((cat,i)=>{
+    const venues=c.categories[cat.key]||[];
+    if(!venues.length) return "";
+    const isGrocery=cat.key==="grocery";
+    return `<section class="category"><header class="cat-head"><span class="cat-num">${String(i+1).padStart(2,"0")}</span><h3 class="cat-name">${cat.label}</h3><span class="cat-count">${venues.length} picks</span></header><ul class="venues">${venues.map(v2=>renderV(ck,cat.key,v2)).join("")}</ul>${isGrocery?`<button class="grab-toggle" onclick="toggleGrab(this)">View the Grab List</button><div class="grab-drawer" id="grabDrawer">${renderGrab()}</div>`:""}</section>`;
+  }).join("");
+  v.innerHTML=`<header class="city-header"><div class="city-eyebrow">${c.state}</div><h2>${c.name}</h2><div class="neighborhoods">${c.hoods}</div></header>${secs}`;
+  v.querySelectorAll(".fav-btn").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();toggleFav(b.dataset.id,b)}));
+}
+
+function renderV(ck,catk,v){
+  const id=vid(ck,catk,v.name),iF=st.favs.has(id),q=encodeURIComponent(v.name+" "+D[ck].name+" "+D[ck].state);
+  const tags=(v.tags||[]).map(t=>`<span class="tag${t==='Founder pick'?' founder':''}">${t}</span>`).join("");
+  return `<li><a class="venue" data-id="${id}" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener"><button class="fav-btn ${iF?'active':''}" data-id="${id}" aria-label="Save"><svg viewBox="0 0 24 24" fill="${iF?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.18L12 21z"/></svg></button><div class="venue-top"><span class="venue-name">${v.name}</span><span class="venue-hood">${v.hood}</span></div><p class="venue-note">${v.note}</p>${tags?`<div class="venue-tags">${tags}</div>`:""}</a></li>`;
+}
+
+function renderGrab(){
+  return Object.values(GRAB_LIST).map(g=>`<div class="grab-cat"><div class="grab-cat-name">${g.label}</div><div class="grab-items">${g.items.replace(/\//g,"<br/>")}</div></div>`).join("");
+}
+
+function toggleGrab(btn){
+  const d=btn.nextElementSibling;
+  d.classList.toggle("open");
+  btn.textContent=d.classList.contains("open")?"Hide the Grab List":"View the Grab List";
+}
+
+function openCity(ck){
+  st.city=ck;document.getElementById("home").classList.add("hidden");
+  document.getElementById("cityView").classList.add("visible");
+  document.getElementById("backBar").classList.add("visible");
+  document.getElementById("backMeta").textContent=D[ck].name;
+  renderCity(ck);window.scrollTo({top:0,behavior:"instant"});
+}
+function backHome(){
+  document.getElementById("home").classList.remove("hidden");
+  document.getElementById("cityView").classList.remove("visible");
+  document.getElementById("backBar").classList.remove("visible");
+  st.city=null;window.scrollTo({top:0,behavior:"instant"});
+}
+function toggleFav(id,btn){
+  if(st.favs.has(id)){st.favs.delete(id);btn.classList.remove("active");btn.querySelector("svg").setAttribute("fill","none")}
+  else{st.favs.add(id);btn.classList.add("active");btn.querySelector("svg").setAttribute("fill","currentColor")}
+  saveS(STORAGE.favs,st.favs);
+}
+
+document.addEventListener("DOMContentLoaded",()=>{renderGrid();document.getElementById("backBtn").addEventListener("click",backHome)});
+</script>
+</body>
+</html>
